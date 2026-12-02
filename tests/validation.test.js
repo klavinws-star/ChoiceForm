@@ -6,3 +6,16 @@ test('повтор вопроса',()=>assert.throws(()=>normalizeForm({...base,
 test('не меньше двух вариантов',()=>assert.throws(()=>normalizeForm({...base,questions:[{...base.questions[0],options:[]}]}),/минимум/));
 test('у текста нет вариантов',()=>assert.throws(()=>normalizeForm({...base,questions:[{...base.questions[0],type:'text'}]}),/не должен/));
 test('текстовый вопрос разрешён',()=>assert.equal(normalizeForm({title:'т',questions:[{id:'a',text:'Что думаешь?',type:'text'}]}).questions.length,1));
+
+test('rejects unknown form, question and option properties',()=>{
+ assert.throws(()=>normalizeForm({...base,extra:true}),/Invalid object fields/);
+ assert.throws(()=>normalizeForm({...base,questions:[{...base.questions[0],extra:true}]}),/Invalid object fields/);
+ assert.throws(()=>normalizeForm({...base,questions:[{...base.questions[0],options:[{...base.questions[0].options[0],extra:true},base.questions[0].options[1]]}]}),/Invalid object fields/);
+});
+test('rejects non-boolean required flags',()=>{
+ for(const required of ['false',1,null])assert.throws(()=>normalizeForm({...base,questions:[{...base.questions[0],required}]}),/Invalid required flag/);
+ assert.equal(normalizeForm({...base,questions:[{...base.questions[0],required:true}]}).questions[0].required,true);
+});
+test('rejects null options even for text questions',()=>{
+ assert.throws(()=>normalizeForm({title:'Text',questions:[{id:'a',text:'Question',type:'text',options:null}]}));
+});
