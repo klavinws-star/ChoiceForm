@@ -20,6 +20,12 @@
 
 ChoiceForm превращает уточняющие вопросы в структурированную форму. Выбирайте варианты, добавляйте свои идеи и отправляйте ответы одним действием.
 
+## Interface preview / Desktop & Mobile
+
+<div align="center">
+<table><tr><td align="center"><b>Full form</b></td><td align="center"><b>Mobile showcase</b></td></tr><tr><td><img src="docs/assets/form.png" width="360" alt="Full interactive form"></td><td><img src="docs/assets/mobile.png" width="195" alt="Mobile project page"></td></tr></table>
+</div>
+
 ## Возможности
 
 | Возможность | Описание |
@@ -62,6 +68,7 @@ node server.js
 
 ```bash
 node --test tests/validation.test.js
+node tests/browser-check.mjs # Chrome + Node.js 22+
 # При запущенном сервере:
 node tests/http-check.mjs
 ```
