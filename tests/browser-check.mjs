@@ -44,5 +44,18 @@ try{
  assert.match(result,/Проверка/);assert.match(result,/Снежная ночь/);
  await load('demo.html',390,844,true);
  assert.match(await evaluate("document.querySelector('.skip').click();document.querySelector('#submit').click();document.querySelector('#result').textContent"),/Пропущено/);
+ await load('demo.html',800,1850);
+ assert.equal(await evaluate("document.querySelector('#scenario').value='design';document.querySelector('#scenario').dispatchEvent(new Event('change'));document.querySelector('#title').textContent"),'Согласуем дизайн сайта?');
+ await evaluate("document.querySelector('#demo-theme').click()");
+ assert.equal(await evaluate('document.documentElement.dataset.theme'),'light');
+ await sleep(350);
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.opt')).backgroundColor"),'rgb(251, 250, 252)');
+ await shot('light');
+ assert.equal(await evaluate("document.querySelector('#submit').click();document.querySelector('#status').classList.contains('error')"),true);
+ assert.match(await evaluate("document.querySelector('.opt input').click();document.querySelector('#submit').click();document.querySelector('#result').textContent"),/Минимализм/);
+ await load('demo.html',390,844,true);
+ assert.equal(await evaluate("document.querySelector('#scenario').value='planning';document.querySelector('#scenario').dispatchEvent(new Event('change'));document.querySelector('#title').textContent"),'Спланируем запуск проекта?');
+ await evaluate("document.querySelector('#demo-theme').click()");
+ assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
  console.log('Browser checks: desktop/mobile width, selection, submission, skip — OK');
 }finally{socket?.close();proc.kill();await sleep(600);await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}

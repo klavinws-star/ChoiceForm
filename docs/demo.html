@@ -21,9 +21,9 @@ body{padding:24px 16px}.wrap{max-width:680px;background:var(--panel);border:1px 
 @media(max-width:480px){body{padding:8px}.wrap{padding:18px 14px;border-radius:14px}.top h1{font-size:17px}.qhead{gap:8px;flex-wrap:wrap}.qname{min-width:160px}.qtype{font-size:11px}.actions{justify-content:stretch}.actions .btn{flex:1}.opt{min-height:44px}}
 
 </style>
-</head>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/demo-controls.css"></head>
 <body>
-<main class="wrap">
+<div class="demo-toolbar" aria-label="Настройки демонстрации"><div><label for="scenario">Сценарий формы</label><select id="scenario"><option value="background">Оформление фона</option><option value="design">Дизайн сайта</option><option value="planning">Планирование проекта</option><option value="feedback">Обратная связь</option></select></div><button class="theme-toggle" id="demo-theme" type="button" aria-label="Переключить тему" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Тёмная</span></button></div><main class="wrap">
 <div class="top"><h1 id="title">Вопросы для выбора</h1><span class="tag" id="count">Тестовая форма</span></div>
 <p class="hint">Выбирай варианты и при желании дописывай свои мысли. Ответы отправятся вместе, когда нажмёшь «Отправить ответы».</p>
 <form id="form"><div id="questions"></div>
@@ -57,4 +57,4 @@ async function connect(){if(window.parent===window || new URLSearchParams(locati
 formEl.addEventListener('submit',async e=>{e.preventDefault();let data;try{data=collect()}catch(err){status.textContent=err.message;status.classList.add('error');return;}status.classList.remove('error');const message=stringify(data);submit.disabled=true;submit.textContent='Отправка…';if(connected){try{const reply=await rpcRequest('ui/message',{role:'user',content:[{type:'text',text:message}]});if(reply?.isError)throw Error('Хост отклонил сообщение');status.textContent='Ответы отправлены в чат.';submit.textContent='Отправлено';return}catch(err){if(window.openai?.sendFollowUpMessage){try{await window.openai.sendFollowUpMessage({prompt:message});status.textContent='Ответы отправлены в чат.';submit.textContent='Отправлено';return}catch(_){}}status.textContent='Не удалось отправить автоматически. Скопируй текст ниже.';status.classList.add('error')}}else{status.textContent='Локальная проверка успешна. Ниже сформированные ответы (не отправлены в ChatGPT).'}result.classList.add('active');result.textContent=message;submit.disabled=false;submit.textContent='Повторить отправку';});
 document.getElementById('reset').addEventListener('click',()=>render(activeForm));render(DEMO);connect();
 </script>
-</body></html>
+<script src="assets/demo-controls.js"></script></body></html>

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" width="64" alt="ChoiceForm logo">
+
 # ChoiceForm
 
 **Меньше текста. Больше выбора.**
@@ -20,10 +22,10 @@
 
 ChoiceForm превращает уточняющие вопросы в структурированную форму. Выбирайте варианты, добавляйте свои идеи и отправляйте ответы одним действием.
 
-## Interface preview / Desktop & Mobile
+## Interface preview / Dark, Light & Mobile
 
 <div align="center">
-<table><tr><td align="center"><b>Full form</b></td><td align="center"><b>Mobile showcase</b></td></tr><tr><td><img src="docs/assets/form.png" width="360" alt="Full interactive form"></td><td><img src="docs/assets/mobile.png" width="195" alt="Mobile project page"></td></tr></table>
+<table><tr><td align="center"><b>Full form</b></td><td align="center"><b>Light theme</b></td><td align="center"><b>Mobile showcase</b></td></tr><tr><td><img src="docs/assets/form.png" width="280" alt="Full interactive form"></td><td><img src="docs/assets/light.png" width="280" alt="Light theme"></td><td><img src="docs/assets/mobile.png" width="195" alt="Mobile project page"></td></tr></table>
 </div>
 
 ## Возможности
