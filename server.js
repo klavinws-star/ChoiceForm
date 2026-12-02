@@ -32,17 +32,21 @@ const tool={
  inputSchema,annotations:{readOnlyHint:true,openWorldHint:false},
  _meta:{ui:{resourceUri:URI},'openai/outputTemplate':URI}
 };
+function assertShape(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!keys.includes(key)))throw Error('Invalid object fields')}
 function isString(x,min,max){return typeof x==='string'&&x.length>=min&&x.length<=max}
 export function normalizeForm(f){
+ assertShape(f,['title','common_note_label','questions']);
  if(!f||typeof f!=='object'||!isString(f.title,1,160)||!Array.isArray(f.questions)||f.questions.length<1||f.questions.length>10)throw Error('Неверный заголовок или список вопросов');
  const ids=new Set();
  const questions=f.questions.map(q=>{
+  assertShape(q,['id','text','type','options','required','details_label']);
+  if(q.required!==undefined&&typeof q.required!=='boolean')throw Error('Invalid required flag');
   if(!q||!isString(q.id,1,32)||!isString(q.text,1,350)||!['single','multi','text'].includes(q.type))throw Error('Неверный вопрос');
   if(ids.has(q.id))throw Error('Повторяющийся ID вопроса: '+q.id);ids.add(q.id);
-  const options=q.options??[];if(!Array.isArray(options)||options.length>8)throw Error('Слишком много вариантов');
+  const options=q.options===undefined?[]:q.options;if(!Array.isArray(options)||options.length>8)throw Error('Слишком много вариантов');
   if(q.type==='text'&&options.length)throw Error('Текстовый вопрос не должен иметь варианты');
   if(q.type!=='text'&&options.length<2)throw Error('Вопросу с выбором нужно минимум два варианта');
-  const oids=new Set();for(const o of options){if(!o||!isString(o.id,1,32)||!isString(o.label,1,160)||oids.has(o.id))throw Error('Некорректные варианты');oids.add(o.id)}
+  const oids=new Set();for(const o of options){assertShape(o,["id","label"]);if(!o||!isString(o.id,1,32)||!isString(o.label,1,160)||oids.has(o.id))throw Error('Некорректные варианты');oids.add(o.id)}
   if(q.details_label!==undefined&&!isString(q.details_label,0,130))throw Error('Слишком длинная подпись');
   return {id:q.id,text:q.text,type:q.type,options,required:q.required===true,details_label:q.details_label||undefined};
  });
