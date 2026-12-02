@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="64" alt="ChoiceForm logo">
+<a href="https://klavinws-star.github.io/ChoiceForm/"><img src="docs/assets/choiceform-cover.svg" width="640" alt="ChoiceForm - interactive forms for ChatGPT"></a>
 
 # ChoiceForm
 
