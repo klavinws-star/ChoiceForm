@@ -63,10 +63,29 @@ try{
  }
  if(!process.argv.includes('--showcase-only')){
  console.log('Studio: desktop');
- await load('builder.html',1440,1000);
+ if(process.argv.includes('--mobile-only'))await load('builder.html',390,844,true);else await load('builder.html',1440,1000);
  assert.equal(await evaluate("document.querySelector('#frame').contentDocument.querySelector('#title').textContent"),'Согласуем проект?');
  await shot('builder');
  console.log('Studio: preview loaded');
+ await evaluate("window.confirm=()=>true");
+ assert.equal(await evaluate("document.querySelector('.fold').click();getComputedStyle(document.querySelector('#question-0')).display"),'none');
+ assert.equal(await evaluate("document.querySelector('.fold').click();document.querySelector('#question-0').hidden"),false);
+ assert.equal(await evaluate("document.querySelector('button[aria-label=\"Дублировать вопрос\"]').click();document.querySelector('#questions').children.length"),3);
+ assert.equal(await evaluate("document.querySelectorAll('button[aria-label=\"Удалить вопрос\"]')[1].click();document.querySelector('#questions').children.length"),2);
+ assert.equal(await evaluate("document.querySelector('#title').value='Проект сайта';document.querySelector('#title').dispatchEvent(new Event('input'));JSON.parse(localStorage.getItem('choiceform-studio-draft-v1')).title"),'Проект сайта');
+ assert.equal(await evaluate("document.querySelector('#save-form').click();document.querySelectorAll('.saved-card').length"),1);
+ assert.equal(await evaluate("document.querySelector('.saved-card button:nth-child(2)').click();document.querySelectorAll('.saved-card').length"),2);
+ await evaluate("document.querySelector('#apply').click();window.scrollTo(0,0)");
+ await sleep(250);
+ await shot('studio-library');
+ assert.equal(await evaluate("document.querySelector('#saved-search').value='not found';document.querySelector('#saved-search').dispatchEvent(new Event('input'));document.querySelectorAll('.saved-card').length"),0);
+ assert.equal(await evaluate("document.querySelector('#saved-search').value='Проект сайта';document.querySelector('#saved-search').dispatchEvent(new Event('input'));document.querySelectorAll('.saved-card').length"),2);
+ assert.equal(await evaluate("document.querySelector('.saved-card button').click();document.querySelector('#title').value.startsWith('Проект сайта')"),true);
+ assert.equal(await evaluate("document.querySelector('.saved-card button:nth-child(3)').click();document.querySelectorAll('.saved-card').length"),1);
+ await evaluate("document.querySelector('.saved-card button:nth-child(3)').click();document.querySelector('#saved-search').value='';document.querySelector('#saved-search').dispatchEvent(new Event('input'));document.querySelector('#reset').click()");
+ console.log('Studio: fold, duplicate, autosave and library UI passed');
+
+ if(!process.argv.includes('--polish-only')){
  assert.equal(await evaluate("document.querySelector('#title').value='Test form';document.querySelector('#apply').click();document.querySelector('#frame').contentDocument.querySelector('#title').textContent"),'Test form');
  assert.equal(await evaluate("document.querySelector('#add').click();document.querySelector('#questions').children.length"),3);
  await evaluate("document.querySelector('#question-2').value='New question';document.querySelector('#question-2').dispatchEvent(new Event('input'));document.querySelector('#apply').click()");
@@ -87,6 +106,7 @@ try{
  await sleep(350);
  await load('builder.html',390,844,true);
  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+ }
  }
  console.log('Browser checks: OK');
 }finally{socket?.close();socket?.unref?.();proc.kill();http.closeAllConnections();http.close();await sleep(600);await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}
