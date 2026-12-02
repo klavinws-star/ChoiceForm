@@ -37,3 +37,8 @@ test('HTTP JSON rejects malformed bodies',async()=>{
  const {readJsonBody}=await import('../server.js');
  await assert.rejects(readJsonBody([Buffer.from('{')]),SyntaxError);
 });
+test('HTTP JSON rejects invalid UTF-8 rather than silently replacing bytes',async()=>{
+ const {readJsonBody}=await import('../server.js');
+ const bad=Buffer.concat([Buffer.from('{"title":"'),Buffer.from([0xc3,0x28]),Buffer.from('"}')]);
+ await assert.rejects(readJsonBody([bad]),TypeError);
+});
