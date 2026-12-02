@@ -69,7 +69,7 @@ node server.js
 
 ## Документация
 
-[Architecture / Engineering](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Architecture / Engineering](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Архитектура
 
