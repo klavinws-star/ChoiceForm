@@ -78,10 +78,20 @@ export async function readJsonBody(stream,maxBytes=200000){
  }
  return JSON.parse(Buffer.concat(chunks,size).toString('utf8'));
 }
-const PORT=Number(process.env.PORT||8787);
-if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
- createServer(async(req,res)=>{
-  const url=new URL(req.url||'/',`http://${req.headers.host||'localhost'}`);
+function isRpcRequest(msg){
+ if(!msg||typeof msg!=='object'||Array.isArray(msg)||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')return false;
+ if(msg.id!==undefined&&msg.id!==null&&typeof msg.id!=='string'&&!(typeof msg.id==='number'&&Number.isFinite(msg.id)))return false;
+ if(msg.params!==undefined&&(!msg.params||typeof msg.params!=='object'))return false;
+ return true;
+}
+function rpcHttpError(res,status,code,message){
+ res.writeHead(status,{'content-type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify({jsonrpc:'2.0',id:null,error:{code,message}}));
+}
+export function createChoiceFormServer(){
+ return createServer(async(req,res)=>{
+  let url;
+  try{url=new URL(req.url||'/','http://localhost')}
+  catch{return res.writeHead(400).end('Invalid request target')}
   res.setHeader('X-Content-Type-Options','nosniff');
   if(req.method==='GET'&&url.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(html);return}
   if(req.method==='GET'&&url.pathname==='/health'){res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({ok:true}));return}
@@ -90,10 +100,18 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
   if(req.method==='OPTIONS'){res.writeHead(204).end();return}
   if(req.method==='GET'){res.writeHead(405,{'Allow':'POST, OPTIONS'}).end('SSE GET not supported');return}
   if(req.method!=='POST'){res.writeHead(405).end('Method not allowed');return}
-  try{
-   const msg=await readJsonBody(req);if(!msg||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')throw Error('Invalid JSON-RPC request');
-   if(msg.id===undefined){res.writeHead(202).end();return}
-   res.writeHead(200,{'content-type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(rpc(msg)));
-  }catch(e){res.writeHead(400,{'content-type':'application/json'}).end(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32700,message:e.message}}))}
- }).listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log(`ChoiceForm at http://localhost:${PORT} | MCP endpoint: /mcp`));
+  let msg;
+  try{msg=await readJsonBody(req)}
+  catch(e){return rpcHttpError(res,400,-32700,e.message)}
+  if(!isRpcRequest(msg))return rpcHttpError(res,400,-32600,'Invalid JSON-RPC request');
+  if(msg.id===undefined){res.writeHead(202).end();return}
+  let response;
+  try{response=rpc(msg)}
+  catch{return rpcHttpError(res,500,-32603,'Internal error')}
+  res.writeHead(200,{'content-type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(response));
+ });
+}
+const PORT=Number(process.env.PORT||8787);
+if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
+ createChoiceFormServer().listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log(`ChoiceForm at http://localhost:${PORT} | MCP endpoint: /mcp`));
 }
