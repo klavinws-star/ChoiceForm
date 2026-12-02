@@ -81,7 +81,7 @@ export async function readJsonBody(stream,maxBytes=200000){
   if(size>maxBytes)throw new PayloadTooLargeError();
   chunks.push(bytes);
  }
- return JSON.parse(Buffer.concat(chunks,size).toString('utf8'));
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,size)));
 }
 function isRpcRequest(msg){
  if(!msg||typeof msg!=='object'||Array.isArray(msg)||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')return false;
