@@ -6,7 +6,7 @@
     "description":  "Интерактивные формы для ChatGPT (MCP Apps)",
     "scripts":  {
                     "start":  "node server.js",
-                    "test":  "node --test tests/validation.test.js tests/studio-storage.test.mjs tests/studio-library.test.mjs"
+                    "test":  "node --test tests/validation.test.js tests/studio-storage.test.mjs tests/studio-library.test.mjs tests/http-rpc.test.mjs"
                 },
     "engines":  {
                     "node":  "\u003e=20"
