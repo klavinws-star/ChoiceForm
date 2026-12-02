@@ -2,9 +2,9 @@
 const LIBRARY_KEY='choiceform-studio-library-v1';
 const MAX_SAVED=40;
 const cloneDraft=d=>JSON.parse(JSON.stringify(d));
-function readLibrary(storage){const raw=storage.getItem(LIBRARY_KEY);if(!raw)return [];const data=JSON.parse(raw);if(!Array.isArray(data)||data.length>MAX_SAVED||data.some(x=>!x||typeof x.id!=='string'||!Number.isFinite(x.updated)||!validDraft(x.draft)))throw Error('Повреждённая библиотека');if(new Set(data.map(x=>x.id)).size!==data.length)throw Error('Повторяющиеся ID');return data}
+function readLibrary(storage){const raw=storage.getItem(LIBRARY_KEY);if(!raw)return [];const data=JSON.parse(raw);if(!Array.isArray(data)||data.length>MAX_SAVED||data.some(x=>!x||typeof x.id!=='string'||!x.id.trim()||!Number.isFinite(x.updated)||Math.abs(x.updated)>8640000000000000||!validDraft(x.draft)))throw Error('Повреждённая библиотека');if(new Set(data.map(x=>x.id)).size!==data.length)throw Error('Повторяющиеся ID');return data}
 function writeLibrary(storage,items){if(items.length>MAX_SAVED)throw Error('Лимит: 40 сохранённых анкет.');storage.setItem(LIBRARY_KEY,JSON.stringify(items));return items}
-function addSnapshot(items,draft,id,now){if(!validDraft(draft)||!draft.title.trim())throw Error('Укажите название анкеты.');if(items.some(x=>x.id===id))throw Error('Повтор ID');return [{id,updated:now,draft:cloneDraft(draft)},...items]}
+function addSnapshot(items,draft,id,now){if(typeof id!=='string'||!id.trim()||!Number.isFinite(now)||Math.abs(now)>8640000000000000)throw Error('Invalid snapshot metadata');if(!validDraft(draft)||!draft.title.trim())throw Error('Укажите название анкеты.');if(items.some(x=>x.id===id))throw Error('Повтор ID');return [{id,updated:now,draft:cloneDraft(draft)},...items]}
 function copySnapshot(items,id,newId,now){const src=items.find(x=>x.id===id);if(!src)throw Error('Анкета не найдена');const draft=cloneDraft(src.draft);draft.title=draft.title.slice(0,151)+' — копия';return addSnapshot(items,draft,newId,now)}
 function findSnapshots(items,query){const q=query.trim().toLocaleLowerCase();return items.filter(x=>!q||x.draft.title.toLocaleLowerCase().includes(q)||x.draft.questions.some(v=>v.text.toLocaleLowerCase().includes(q))).sort((a,b)=>b.updated-a.updated)}
 function removeSnapshot(items,id){return items.filter(x=>x.id!==id)}
