@@ -68,12 +68,17 @@ function rpc(message){
  }
  return fail(-32601,'Method not found');
 }
+class PayloadTooLargeError extends Error{
+ constructor(){super('Слишком большой запрос');this.name='PayloadTooLargeError'}
+}
 export async function readJsonBody(stream,maxBytes=200000){
  const chunks=[];let size=0;
- for await(const chunk of stream){
+ // Do not destroy an HTTP request iterator before its error response can be sent.
+ const input=typeof stream.iterator==='function'?stream.iterator({destroyOnReturn:false}):stream;
+ for await(const chunk of input){
   const bytes=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);
   size+=bytes.length;
-  if(size>maxBytes)throw Error('Слишком большой запрос');
+  if(size>maxBytes)throw new PayloadTooLargeError();
   chunks.push(bytes);
  }
  return JSON.parse(Buffer.concat(chunks,size).toString('utf8'));
@@ -102,7 +107,14 @@ export function createChoiceFormServer(){
   if(req.method!=='POST'){res.writeHead(405).end('Method not allowed');return}
   let msg;
   try{msg=await readJsonBody(req)}
-  catch(e){return rpcHttpError(res,400,-32700,e.message)}
+  catch(e){
+   if(e instanceof PayloadTooLargeError){
+    res.setHeader('Connection','close');
+    req.resume();
+    return rpcHttpError(res,413,-32600,'Request body too large');
+   }
+   return rpcHttpError(res,400,-32700,'Parse error');
+  }
   if(!isRpcRequest(msg))return rpcHttpError(res,400,-32600,'Invalid JSON-RPC request');
   if(msg.id===undefined){res.writeHead(202).end();return}
   let response;

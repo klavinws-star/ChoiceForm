@@ -42,3 +42,19 @@ test('valid IDs and unknown methods retain request ID',async()=>{
  assert.equal(out.id,'unknown');
  assert.equal(out.error.code,-32601);
 });
+test('oversized HTTP body returns 413 without resetting the connection',async()=>{
+ const body=JSON.stringify({jsonrpc:'2.0',method:'ping',id:1,params:{text:'x'.repeat(200001)}});
+ const r=await post(body);
+ assert.equal(r.status,413);
+ assert.equal(r.headers.get('connection'),'close');
+ assert.equal((await r.json()).error.message,'Request body too large');
+ const next=await post(JSON.stringify({jsonrpc:'2.0',method:'ping',id:2}));
+ assert.equal(next.status,200);
+ assert.equal((await next.json()).id,2);
+});
+test('malformed JSON does not expose fragments of the request',async()=>{
+ const r=await post('{"secret":private_test_value}');
+ const data=await r.json();
+ assert.equal(data.error.message,'Parse error');
+ assert.equal(JSON.stringify(data).includes('private_test_value'),false);
+});
