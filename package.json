@@ -1,0 +1,1 @@
+{"name":"choiceform-chatgpt-mcp","version":"0.1.0","private":true,"type":"module","description":"Интерактивные формы для ChatGPT (MCP Apps)","scripts":{"start":"node server.js","test":"node --test tests/*.test.js"},"engines":{"node":">=20"}}
