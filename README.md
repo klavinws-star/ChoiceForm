@@ -8,7 +8,7 @@
 
 Интерактивные формы для ChatGPT на основе MCP Apps.
 
-[**Открыть демо →**](https://klavinws-star.github.io/ChoiceForm/) · [Установка](docs/installation.md) · [Интерфейс](public/form.html)
+[**Открыть демо →**](https://klavinws-star.github.io/ChoiceForm/) · [Конструктор](https://klavinws-star.github.io/ChoiceForm/builder.html) · [Установка](docs/installation.md) · [Интерфейс](public/form.html)
 
 ![ChoiceForm — интерфейс проекта](docs/assets/preview.png)
 
@@ -21,6 +21,12 @@
 ## О проекте
 
 ChoiceForm превращает уточняющие вопросы в структурированную форму. Выбирайте варианты, добавляйте свои идеи и отправляйте ответы одним действием.
+
+## ChoiceForm Studio
+
+[Конструктор анкет](https://klavinws-star.github.io/ChoiceForm/builder.html) — вопросы, варианты, обязательность, порядок и экспорт JSON.
+
+![ChoiceForm Studio](docs/assets/builder.png)
 
 ## Interface preview / Dark, Light & Mobile
 

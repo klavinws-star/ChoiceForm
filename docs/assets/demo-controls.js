@@ -22,3 +22,5 @@ const scenario=document.getElementById('scenario');
 const theme=document.getElementById('demo-theme');
 scenario.addEventListener('change',()=>{render(scenarios[scenario.value]);status.classList.remove('error')});
 theme.addEventListener('click',()=>{const light=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=light?'light':'dark';theme.setAttribute('aria-pressed',String(light));theme.querySelector('span').textContent=light?'Светлая':'Тёмная'});
+
+if(new URLSearchParams(location.search).has('builder')){document.querySelector('.demo-toolbar').style.display='none'}

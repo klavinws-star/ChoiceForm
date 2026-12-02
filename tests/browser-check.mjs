@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { join, resolve, sep } from 'node:path';
+import { createServer } from 'node:http';
 const root=resolve(import.meta.dirname,'..');
-const temp=await mkdtemp(join(root,'.browser-test-'));
+const http=createServer(async(req,res)=>{try{const file=resolve(root,'docs','.'+new URL(req.url,'http://localhost').pathname);if(!file.startsWith(join(root,'docs')+sep))throw Error('invalid path');const body=await readFile(file);res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');res.end(body)}catch{res.statusCode=404;res.end()}});await new Promise(r=>http.listen(0,'127.0.0.1',r));const site='http://127.0.0.1:'+http.address().port; const temp=await mkdtemp(join(root,'.browser-test-'));
 const chrome=process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const proc=spawn(chrome,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:'ignore',windowsHide:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -20,18 +20,19 @@ try{
  await new Promise((ok,fail)=>{socket.addEventListener('open',ok,{once:true});socket.addEventListener('error',fail,{once:true})});
  let id=0; const pending=new Map();
  socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(pending.has(m.id)){const {ok,fail}=pending.get(m.id);pending.delete(m.id);m.error?fail(Error(m.error.message)):ok(m.result)}});
- const send=(method,params={})=>new Promise((ok,fail)=>{const n=++id;pending.set(n,{ok,fail});socket.send(JSON.stringify({id:n,method,params}))});
+ const send=(method,params={})=>new Promise((ok,fail)=>{const n=++id;const timeout=setTimeout(()=>{pending.delete(n);fail(Error(method+' timed out'))},8000);pending.set(n,{ok:v=>{clearTimeout(timeout);ok(v)},fail:e=>{clearTimeout(timeout);fail(e)}});socket.send(JSON.stringify({id:n,method,params}))});
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
  await send('Page.enable');
  async function load(file,width,height,mobile=false){
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:height});
-   await send('Page.navigate',{url:pathToFileURL(join(root,'docs',file)).href});
+   await send('Page.navigate',{url:site+'/'+file});
    for(let i=0;i<40;i++){if(await evaluate("document.readyState==='complete' && location.pathname.endsWith('/"+file+"')"))break;await sleep(100)}
    await sleep(250);
    const size=await evaluate('({viewport:innerWidth,content:document.documentElement.scrollWidth})');
    assert.equal(size.viewport,width);assert.ok(size.content<=width,JSON.stringify(size));
  }
  async function shot(name){const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(root,'docs','assets',name+'.png'),Buffer.from(data,'base64'))}
+ if(!process.argv.includes('--builder-only')){
  await load('index.html',1440,900);
  await shot('preview');
  assert.match(await evaluate("document.querySelector('#sample button').click();document.querySelector('#sampleout').textContent"),/Минимализм/);
@@ -57,5 +58,15 @@ try{
  assert.equal(await evaluate("document.querySelector('#scenario').value='planning';document.querySelector('#scenario').dispatchEvent(new Event('change'));document.querySelector('#title').textContent"),'Спланируем запуск проекта?');
  await evaluate("document.querySelector('#demo-theme').click()");
  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
- console.log('Browser checks: desktop/mobile width, selection, submission, skip — OK');
-}finally{socket?.close();proc.kill();await sleep(600);await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}
+ }
+ await load('builder.html',1440,1000);
+ assert.equal(await evaluate("document.querySelector('#frame').contentDocument.querySelector('#title').textContent"),'Согласуем проект?');
+ await shot('builder');
+ assert.equal(await evaluate("document.querySelector('#title').value='Test form';document.querySelector('#apply').click();document.querySelector('#frame').contentDocument.querySelector('#title').textContent"),'Test form');
+ assert.equal(await evaluate("document.querySelector('#add').click();document.querySelector('#questions').children.length"),3);
+ await evaluate("document.querySelector('#question-2').value='New question';document.querySelector('#question-2').dispatchEvent(new Event('input'));document.querySelector('#apply').click()");
+ assert.equal(await evaluate("document.querySelector('#frame').contentDocument.querySelectorAll('.question').length"),3);
+ await load('builder.html',390,844,true);
+ assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+ console.log('Browser checks: OK');
+}finally{socket?.close();proc.kill();http.closeAllConnections();http.close();await sleep(600);await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}
