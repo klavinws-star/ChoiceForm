@@ -24,6 +24,8 @@ try{
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
  await send('Page.enable');
  async function load(file,width,height,mobile=false){
+   await send('Page.navigate',{url:'about:blank'});
+   await sleep(120);
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:height});
    await send('Page.navigate',{url:site+'/'+file});
    for(let i=0;i<40;i++){if(await evaluate("document.readyState==='complete' && location.pathname.endsWith('/"+file+"')"))break;await sleep(100)}
@@ -59,14 +61,21 @@ try{
  await evaluate("document.querySelector('#demo-theme').click()");
  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
  }
+ if(!process.argv.includes('--showcase-only')){
+ console.log('Studio: desktop');
  await load('builder.html',1440,1000);
  assert.equal(await evaluate("document.querySelector('#frame').contentDocument.querySelector('#title').textContent"),'Согласуем проект?');
  await shot('builder');
+ console.log('Studio: preview loaded');
  assert.equal(await evaluate("document.querySelector('#title').value='Test form';document.querySelector('#apply').click();document.querySelector('#frame').contentDocument.querySelector('#title').textContent"),'Test form');
  assert.equal(await evaluate("document.querySelector('#add').click();document.querySelector('#questions').children.length"),3);
  await evaluate("document.querySelector('#question-2').value='New question';document.querySelector('#question-2').dispatchEvent(new Event('input'));document.querySelector('#apply').click()");
  assert.equal(await evaluate("document.querySelector('#frame').contentDocument.querySelectorAll('.question').length"),3);
+ console.log('Studio: editing passed');
+ await send('Page.navigate',{url:'about:blank'});
+ await sleep(350);
  await load('builder.html',390,844,true);
  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+ }
  console.log('Browser checks: OK');
-}finally{socket?.close();proc.kill();http.closeAllConnections();http.close();await sleep(600);await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}
+}finally{socket?.close();socket?.unref?.();proc.kill();http.closeAllConnections();http.close();await sleep(600);await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}

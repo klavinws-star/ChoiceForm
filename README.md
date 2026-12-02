@@ -76,7 +76,8 @@ node server.js
 
 ```bash
 node --test tests/validation.test.js
-node tests/browser-check.mjs # Chrome + Node.js 22+
+node tests/browser-check.mjs --showcase-only # Chrome + Node.js 22+
+node tests/browser-check.mjs --builder-only
 # При запущенном сервере:
 node tests/http-check.mjs
 ```
