@@ -19,3 +19,21 @@ test('rejects non-boolean required flags',()=>{
 test('rejects null options even for text questions',()=>{
  assert.throws(()=>normalizeForm({title:'Text',questions:[{id:'a',text:'Question',type:'text',options:null}]}));
 });
+test('HTTP JSON preserves UTF-8 across every possible byte split',async()=>{
+ const {readJsonBody}=await import('../server.js');
+ const input={title:'Привет 🌿',questions:[]};
+ const bytes=Buffer.from(JSON.stringify(input));
+ for(let i=1;i<bytes.length;i++){
+  assert.deepEqual(await readJsonBody([bytes.subarray(0,i),bytes.subarray(i)]),input);
+ }
+});
+test('HTTP JSON size limit counts bytes rather than characters',async()=>{
+ const {readJsonBody}=await import('../server.js');
+ const bytes=Buffer.from(JSON.stringify({title:'Привет'}));
+ assert.deepEqual(await readJsonBody([bytes],bytes.length),{title:'Привет'});
+ await assert.rejects(readJsonBody([bytes],bytes.length-1),/Слишком большой запрос/);
+});
+test('HTTP JSON rejects malformed bodies',async()=>{
+ const {readJsonBody}=await import('../server.js');
+ await assert.rejects(readJsonBody([Buffer.from('{')]),SyntaxError);
+});

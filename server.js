@@ -68,6 +68,16 @@ function rpc(message){
  }
  return fail(-32601,'Method not found');
 }
+export async function readJsonBody(stream,maxBytes=200000){
+ const chunks=[];let size=0;
+ for await(const chunk of stream){
+  const bytes=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);
+  size+=bytes.length;
+  if(size>maxBytes)throw Error('Слишком большой запрос');
+  chunks.push(bytes);
+ }
+ return JSON.parse(Buffer.concat(chunks,size).toString('utf8'));
+}
 const PORT=Number(process.env.PORT||8787);
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
  createServer(async(req,res)=>{
@@ -80,9 +90,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
   if(req.method==='OPTIONS'){res.writeHead(204).end();return}
   if(req.method==='GET'){res.writeHead(405,{'Allow':'POST, OPTIONS'}).end('SSE GET not supported');return}
   if(req.method!=='POST'){res.writeHead(405).end('Method not allowed');return}
-  let body='';try{
-   for await(const chunk of req){body+=chunk.toString('utf8');if(body.length>200000)throw Error('Слишком большой запрос')}
-   const msg=JSON.parse(body);if(!msg||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')throw Error('Invalid JSON-RPC request');
+  try{
+   const msg=await readJsonBody(req);if(!msg||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')throw Error('Invalid JSON-RPC request');
    if(msg.id===undefined){res.writeHead(202).end();return}
    res.writeHead(200,{'content-type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(rpc(msg)));
   }catch(e){res.writeHead(400,{'content-type':'application/json'}).end(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32700,message:e.message}}))}
