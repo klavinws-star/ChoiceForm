@@ -22,7 +22,7 @@ function apply(){try{const data=read();if(!loaded)throw Error('Предпрос�
 function init(){ $('title').value=state.title;$('common').value=state.common_note_label;draw() }
 $('title').addEventListener('input',changed);$('common').addEventListener('input',changed);
 $('add').addEventListener('click',()=>{if(state.questions.length>=10)return;state.questions.push({text:'',type:'single',required:false,options:'Вариант 1\nВариант 2'});draw();changed();$('question-'+(state.questions.length-1)).focus()});
-$('apply').addEventListener('click',apply);$('reset').addEventListener('click',()=>{state=initial();init();apply()});
+$('apply').addEventListener('click',apply);$('reset').addEventListener('click',()=>{if(confirm('Сбросить текущий черновик?')){state=initial();init();apply()}});
 $('export').addEventListener('click',()=>{try{const data=read();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='choiceform.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='JSON подготовлен.'}catch(e){$('status').textContent=e.message}});
 let observer;frame.addEventListener('load',()=>{try{loaded=true;const doc=frame.contentDocument;const fit=()=>{frame.style.height=Math.ceil(doc.getElementById('footer').getBoundingClientRect().bottom+24)+'px'};observer?.disconnect();observer=new ResizeObserver(fit);observer.observe(doc.querySelector('.wrap'));apply();fit()}catch(e){$('status').textContent='Не удалось загрузить предпросмотр.'}});
 init();

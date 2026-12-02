@@ -24,7 +24,7 @@ ChoiceForm превращает уточняющие вопросы в стру�
 
 ## ChoiceForm Studio
 
-[Конструктор анкет](https://klavinws-star.github.io/ChoiceForm/builder.html) — вопросы, варианты, обязательность, порядок и экспорт JSON.
+[Конструктор анкет](https://klavinws-star.github.io/ChoiceForm/builder.html) — вопросы, варианты, обязательность, порядок, импорт и экспорт JSON, пять шаблонов и локальное автосохранение.
 
 ![ChoiceForm Studio](docs/assets/builder.png)
 
@@ -75,7 +75,7 @@ node server.js
 ## Проверки
 
 ```bash
-node --test tests/validation.test.js
+node --test tests/validation.test.js tests/studio-storage.test.mjs
 node tests/browser-check.mjs --showcase-only # Chrome + Node.js 22+
 node tests/browser-check.mjs --builder-only
 # При запущенном сервере:

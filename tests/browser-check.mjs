@@ -33,7 +33,7 @@ try{
    const size=await evaluate('({viewport:innerWidth,content:document.documentElement.scrollWidth})');
    assert.equal(size.viewport,width);assert.ok(size.content<=width,JSON.stringify(size));
  }
- async function shot(name){const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(root,'docs','assets',name+'.png'),Buffer.from(data,'base64'))}
+ async function shot(name){if(process.argv.includes('--no-screenshots'))return;const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(root,'docs','assets',name+'.png'),Buffer.from(data,'base64'))}
  if(!process.argv.includes('--builder-only')){
  await load('index.html',1440,900);
  await shot('preview');
@@ -71,6 +71,17 @@ try{
  assert.equal(await evaluate("document.querySelector('#add').click();document.querySelector('#questions').children.length"),3);
  await evaluate("document.querySelector('#question-2').value='New question';document.querySelector('#question-2').dispatchEvent(new Event('input'));document.querySelector('#apply').click()");
  assert.equal(await evaluate("document.querySelector('#frame').contentDocument.querySelectorAll('.question').length"),3);
+ assert.equal(await evaluate("localStorage.getItem('choiceform-studio-draft-v1')!==null"),true);
+ const imported=await evaluate("decodeImport({title:'Imported',questions:[{id:'a',text:'Question?',type:'single',options:[{id:'1',label:'Yes'},{id:'2',label:'No'}],required:true}]}).questions[0].options");
+ assert.equal(imported,'Yes\nNo');
+ assert.equal(await evaluate("(()=>{try{decodeImport({title:'Invalid',questions:[]});return false}catch{return true}})()"),true);
+ await evaluate("window.confirm=()=>true;document.querySelector('#template').value='planning';document.querySelector('#template-load').click()");
+ assert.equal(await evaluate("document.querySelector('#questions').children.length"),3);
+ const saved=await evaluate("document.querySelector('#title').value");
+ await load('builder.html',1440,1000);
+ assert.equal(await evaluate("document.querySelector('#title').value"),saved);
+ await shot('builder');
+ console.log('Studio: draft restore, templates and JSON validation passed');
  console.log('Studio: editing passed');
  await send('Page.navigate',{url:'about:blank'});
  await sleep(350);
