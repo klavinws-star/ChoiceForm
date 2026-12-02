@@ -52,7 +52,7 @@ export function normalizeForm(f){
 function rpc(message){
  const id=message.id;const method=message.method;const ok=result=>({jsonrpc:'2.0',id,result});
  const fail=(code,message)=>({jsonrpc:'2.0',id,error:{code,message}});
- if(method==='initialize')return ok({protocolVersion:VERSION,capabilities:{tools:{listChanged:false},resources:{listChanged:false}},serverInfo:{name:'choiceform',version:'0.1.0'},instructions:'Use show_choice_form to render multi-question interactive forms when choice is needed.'});
+ if(method==='initialize')return ok({protocolVersion:VERSION,capabilities:{tools:{listChanged:false},resources:{listChanged:false}},serverInfo:{name:'choiceform',version:'0.2.0'},instructions:'Use show_choice_form to render multi-question interactive forms when choice is needed.'});
  if(method==='ping')return ok({});
  if(method==='tools/list')return ok({tools:[tool]});
  if(method==='resources/list')return ok({resources:[{uri:URI,name:'ChoiceForm UI',mimeType:'text/html;profile=mcp-app'}]});
@@ -82,5 +82,5 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
    if(msg.id===undefined){res.writeHead(202).end();return}
    res.writeHead(200,{'content-type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(rpc(msg)));
   }catch(e){res.writeHead(400,{'content-type':'application/json'}).end(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32700,message:e.message}}))}
- }).listen(PORT,'0.0.0.0',()=>console.log(`ChoiceForm at http://localhost:${PORT} | MCP endpoint: /mcp`));
+ }).listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log(`ChoiceForm at http://localhost:${PORT} | MCP endpoint: /mcp`));
 }

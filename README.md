@@ -12,7 +12,7 @@
 
 ![ChoiceForm — интерфейс проекта](docs/assets/preview.png)
 
-![Node.js](https://img.shields.io/badge/Node.js-20%2B-23232a?style=flat-square&logo=nodedotjs&logoColor=d4c4fa) ![MCP](https://img.shields.io/badge/MCP-Apps-23232a?style=flat-square) ![Prototype](https://img.shields.io/badge/Status-Prototype-34303f?style=flat-square)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-23232a?style=flat-square&logo=nodedotjs&logoColor=d4c4fa) ![MCP](https://img.shields.io/badge/MCP-Apps-23232a?style=flat-square) ![Prototype](https://img.shields.io/badge/Preview-v0.2.0-34303f?style=flat-square) [![Quality checks](https://github.com/klavinws-star/ChoiceForm/actions/workflows/quality.yml/badge.svg)](https://github.com/klavinws-star/ChoiceForm/actions/workflows/quality.yml)
 
 </div>
 
@@ -67,6 +67,10 @@ node server.js
 
 [Подробная инструкция по подключению](docs/installation.md).
 
+## Документация
+
+[Architecture / Engineering](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+
 ## Архитектура
 
 - **server.js** — Streamable HTTP MCP-сервер.
@@ -77,7 +81,7 @@ node server.js
 ## Проверки
 
 ```bash
-node --test tests/validation.test.js tests/studio-storage.test.mjs tests/studio-library.test.mjs
+npm test
 node tests/browser-check.mjs --showcase-only # Chrome + Node.js 22+
 node tests/browser-check.mjs --builder-only --polish-only --no-screenshots
 # При запущенном сервере:
